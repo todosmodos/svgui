@@ -1,0 +1,12 @@
+name: svgui
+version: 0.1.0
+
+description: UI described by a single SVG file, rendered with librsvg + cairo in an SDL2 window.
+
+targets:
+  demo:
+    main: src/demo.cr
+
+crystal: ">= 1.14.0"
+
+license: MIT
