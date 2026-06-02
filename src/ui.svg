@@ -1,25 +1,153 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="420" height="280" viewBox="0 0 420 280"
-     font-family="sans-serif" text-anchor="middle">
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="610" viewBox="0 0 640 610" data-background="#1e1e2e">
   <style>
-    .button text { fill: #1e1e2e; font-size: 22px; font-weight: bold; }
+    text { font-family: sans-serif; font-size: 15px; fill: #cdd6f4; }
+    .title { font-size: 24px; font-weight: bold; }
+    .status { font-size: 13px; fill: #a6adc8; }
+    .events { font-size: 12px; fill: #7f849c; font-family: monospace; }
+
+    .button rect { fill: #89b4fa; }
+    .button.danger rect { fill: #f38ba8; }
+    .button.secondary rect { fill: #585b70; }
+    .button text { fill: #1e1e2e; font-weight: bold; text-anchor: middle; }
+    .button.secondary text { fill: #cdd6f4; }
+    .button[data-hover="true"] { opacity: 0.85; }
+    .button[data-pressed="true"] { opacity: 0.6; }
+
+    .input .box { fill: #313244; stroke: #45475a; stroke-width: 1; }
+    .input[data-hover="true"] .box { stroke: #7f849c; }
+    .input[data-focused="true"] .box { stroke: #89b4fa; stroke-width: 2; }
+    .input .caret { visibility: hidden; fill: #89b4fa; }
+    .input[data-focused="true"] .caret { visibility: visible; }
+    .input .placeholder { fill: #6c7086; font-style: italic; }
+    .input[data-empty="false"] .placeholder, .input[data-focused="true"] .placeholder { display: none; }
+
+    .checkbox .box, .radio .ring { fill: #313244; stroke: #6c7086; stroke-width: 1.5; }
+    .checkbox[data-hover="true"] .box, .radio[data-hover="true"] .ring { stroke: #89b4fa; }
+    .checkbox .mark { display: none; fill: none; stroke: #1e1e2e; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .checkbox[data-checked="true"] .box { fill: #89b4fa; stroke: #89b4fa; }
+    .checkbox[data-checked="true"] .mark { display: inline; }
+    .radio .dot { display: none; fill: #89b4fa; }
+    .radio[data-checked="true"] .ring { stroke: #89b4fa; }
+    .radio[data-checked="true"] .dot { display: inline; }
+
+    .dropdown .field rect { fill: #313244; stroke: #45475a; }
+    .dropdown .field[data-hover="true"] rect, .dropdown[data-open="true"] .field rect { stroke: #89b4fa; }
+    .dropdown .arrow { fill: none; stroke: #cdd6f4; stroke-width: 2; stroke-linecap: round; }
+    .dropdown .menu { display: none; }
+    .dropdown[data-open="true"] .menu { display: inline; }
+    .menu-bg { fill: #181825; stroke: #45475a; }
+    .option rect { fill: #181825; }
+    .option[data-hover="true"] rect { fill: #313244; }
+    .option[data-selected="true"] text { fill: #89b4fa; font-weight: bold; }
+
+    .table .frame { fill: #181825; stroke: #45475a; }
+    .table .head { fill: #313244; }
+    .table .th { font-weight: bold; fill: #89b4fa; }
+    .table .th[data-hover="true"] { fill: #b4befe; text-decoration: underline; }
+    .row .bg { fill: #1e1e2e; }
+    .row[data-odd="true"] .bg { fill: #181825; }
+    .row[data-hover="true"] .bg { fill: #313244; }
+    .row[data-selected="true"] .bg { fill: #45475a; }
+    .row[data-empty="true"] { display: none; }
+    .track { fill: #181825; }
+    .thumb { fill: #585b70; }
   </style>
 
-  <rect width="420" height="280" fill="#1e1e2e"/>
-  <text x="210" y="50" font-size="26" fill="#cdd6f4">Pure SVG UI</text>
-  <text id="count" x="210" y="110" font-size="40" fill="#a6e3a1">0</text>
+  <rect width="640" height="610" fill="#1e1e2e"/>
+  <text class="title" x="30" y="44">People</text>
 
-  <g id="dec" class="button">
-    <circle cx="90" cy="180" r="38" fill="#fab387"/>
-    <text x="90" y="188">−1</text>
+  <!-- Text input -->
+  <text x="30" y="95">Name</text>
+  <clipPath id="name-clip"><rect x="112" y="72" width="196" height="34"/></clipPath>
+  <g id="name" class="input">
+    <rect class="box" x="110" y="72" width="200" height="34" rx="6"/>
+    <text class="placeholder" x="120" y="95">Type a name…</text>
+    <text x="120" y="95" xml:space="preserve" clip-path="url(#name-clip)"><tspan class="value"></tspan><tspan class="caret">|</tspan></text>
   </g>
 
-  <g id="inc" class="button">
-    <circle cx="210" cy="180" r="38" fill="#89b4fa"/>
-    <text x="210" y="188">+1</text>
+  <!-- Radio group "role" -->
+  <text x="30" y="150">Role</text>
+  <g class="radio" data-group="role" data-value="admin">
+    <circle class="ring" cx="120" cy="145" r="9"/><circle class="dot" cx="120" cy="145" r="5"/>
+    <text x="136" y="150">Admin</text>
+  </g>
+  <g class="radio" data-group="role" data-value="editor">
+    <circle class="ring" cx="210" cy="145" r="9"/><circle class="dot" cx="210" cy="145" r="5"/>
+    <text x="226" y="150">Editor</text>
+  </g>
+  <g class="radio" data-group="role" data-value="viewer" data-checked="true">
+    <circle class="ring" cx="300" cy="145" r="9"/><circle class="dot" cx="300" cy="145" r="5"/>
+    <text x="316" y="150">Viewer</text>
   </g>
 
-  <g id="quit" class="button">
-    <rect x="282" y="148" width="100" height="64" rx="14" fill="#f38ba8"/>
-    <text x="332" y="188">Quit</text>
+  <!-- Checkboxes -->
+  <text x="30" y="195">Options</text>
+  <g id="active" class="checkbox" data-checked="true">
+    <rect class="box" x="111" y="181" width="18" height="18" rx="4"/>
+    <path class="mark" d="M115 190 l4 4 l7 -8"/>
+    <text x="137" y="195">Active</text>
+  </g>
+  <g id="newsletter" class="checkbox" data-checked="false">
+    <rect class="box" x="221" y="181" width="18" height="18" rx="4"/>
+    <path class="mark" d="M225 190 l4 4 l7 -8"/>
+    <text x="247" y="195">Newsletter</text>
+  </g>
+
+  <!-- Buttons -->
+  <g id="add" class="button">
+    <rect x="110" y="222" width="100" height="36" rx="8"/>
+    <text x="160" y="245">Add</text>
+  </g>
+  <g id="clear" class="button secondary">
+    <rect x="220" y="222" width="100" height="36" rx="8"/>
+    <text x="270" y="245">Clear</text>
+  </g>
+  <g id="delete" class="button danger">
+    <rect x="330" y="222" width="100" height="36" rx="8"/>
+    <text x="380" y="245">Delete</text>
+  </g>
+  <g id="quit" class="button secondary">
+    <rect x="510" y="222" width="100" height="36" rx="8"/>
+    <text x="560" y="245">Quit</text>
+  </g>
+
+  <!-- Table: one .row template, repeated data-rows times by the engine -->
+  <g id="people" class="table" data-rows="7" data-row-height="30">
+    <rect class="frame" x="30" y="290" width="580" height="242"/>
+    <rect class="head" x="30" y="290" width="580" height="32"/>
+    <text class="th" x="42" y="311">Name</text>
+    <text class="th" x="232" y="311">Country</text>
+    <text class="th" x="382" y="311">Role</text>
+    <text class="th" x="512" y="311">Active</text>
+    <g class="row">
+      <rect class="bg" x="31" y="322" width="561" height="30"/>
+      <text class="cell" x="42" y="342"></text>
+      <text class="cell" x="232" y="342"></text>
+      <text class="cell" x="382" y="342"></text>
+      <text class="cell" x="512" y="342"></text>
+    </g>
+    <rect class="track" x="595" y="324" width="12" height="206" rx="6"/>
+    <rect class="thumb" x="595" y="324" width="12" height="50" rx="6"/>
+  </g>
+
+  <text id="status" class="status" x="30" y="560">Ready. Shortcuts: Ctrl+N new, Delete remove row, ↑/↓ select row, Ctrl+Q quit.</text>
+  <text id="events" class="events" x="30" y="590"></text>
+
+  <!-- Dropdown last, so its open menu is drawn on top of everything else -->
+  <text x="340" y="95">Country</text>
+  <g id="country" class="dropdown" data-value="ua">
+    <g class="field">
+      <rect x="420" y="72" width="190" height="34" rx="6"/>
+      <text class="label" x="432" y="95"></text>
+      <path class="arrow" d="M588 86 l6 6 l6 -6"/>
+    </g>
+    <g class="menu">
+      <rect class="menu-bg" x="420" y="110" width="190" height="168" rx="6"/>
+      <g class="option" data-value="ua"><rect x="424" y="114" width="182" height="30" rx="4"/><text x="436" y="134">Ukraine</text></g>
+      <g class="option" data-value="de"><rect x="424" y="146" width="182" height="30" rx="4"/><text x="436" y="166">Germany</text></g>
+      <g class="option" data-value="fr"><rect x="424" y="178" width="182" height="30" rx="4"/><text x="436" y="198">France</text></g>
+      <g class="option" data-value="es"><rect x="424" y="210" width="182" height="30" rx="4"/><text x="436" y="230">Spain</text></g>
+      <g class="option" data-value="us"><rect x="424" y="242" width="182" height="30" rx="4"/><text x="436" y="262">United States</text></g>
+    </g>
   </g>
 </svg>

@@ -1,0 +1,8 @@
+# Build output and installed shards
+/bin/
+/lib/
+/.shards/
+*.dwarf
+
+# Screenshots written by `bin/demo --selftest`
+/*.png
