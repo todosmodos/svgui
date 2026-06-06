@@ -151,7 +151,7 @@ class SvgUi
   def initialize(svg : String)
     @doc = XML.parse(svg)
     # Colour around the drawing when the window's aspect ratio differs from the SVG's.
-    if (bg = @doc.first_element_child.try(&.["data-background"]?)) && (m = bg.match(/^#(\h\h)(\h\h)(\h\h)$/))
+    if (bg = @doc.first_element_child.try(&.["data-background"]?)) && (m = bg.match(/^#([0-9a-fA-F]{2})([0-9a-fA-F]{2})([0-9a-fA-F]{2})$/))
       @background = {m[1].to_i(16) / 255.0, m[2].to_i(16) / 255.0, m[3].to_i(16) / 255.0}
     end
     query = %w(button checkbox radio input dropdown table).map { |k| cls(k) }.join(" or ")
