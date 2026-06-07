@@ -115,7 +115,7 @@ below are found by the engine; everything else is free-form SVG.
 | `button` | `id` | click → `on_click(id)` |
 | `checkbox` | `id`, `data-checked="true\|false"` | click toggles → `on_change(id, "true"/"false")` |
 | `radio` | `data-group`, `data-value`, optional `data-checked="true"` | click checks it → `on_change(group, value)` |
-| `input` | `id`; child `.value` (a `<tspan>`), optional `.caret` and `.placeholder` | click focuses, typing → `on_change(id, text)` |
+| `input` | `id`; children `.box` (rect), `<text>` with a `.value` `<tspan>`; optional `.caret` and `.selection` rects and `.placeholder` | click focuses and places the caret; editing → `on_change(id, text)` (see below) |
 | `dropdown` | `id`, `data-value`; children `.field` (with `.label`) and `.menu` containing `.option[data-value]` | choosing → `on_change(id, value)` |
 | `table` | `id`, `data-rows` (visible rows), `data-row-height`; header texts `.th`; one `.row` template with `.cell` texts; optional `.track` + `.thumb` scrollbar | row click → `on_select(id) { \|row\| }`; header click sorts; wheel scrolls |
 
@@ -126,6 +126,40 @@ Rules:
   (`role-admin`, `country-field`, `country-de`, `people-row0`, `people-col0`).
 - An optional `data-background="#rrggbb"` on the root `<svg>` colours the window area outside
   the drawing when the window's aspect ratio differs from the SVG's.
+
+### Text inputs
+
+```xml
+<clipPath id="name-clip"><rect x="112" y="72" width="196" height="34"/></clipPath>
+<g id="name" class="input">
+  <rect class="box" x="110" y="72" width="200" height="34" rx="6"/>
+  <rect class="selection" x="120" y="78" width="0" height="22"/>
+  <text class="placeholder" x="120" y="95">Type a name…</text>
+  <text x="120" y="95" xml:space="preserve" clip-path="url(#name-clip)"><tspan class="value"></tspan></text>
+  <rect class="caret" x="120" y="79" width="1.5" height="20"/>
+</g>
+```
+
+The engine positions the `.caret` and `.selection` rects (their `x`/`width`; `y` and `height`
+come from the markup) and scrolls text that is wider than `.box` so the caret stays visible.
+Show the caret only when focused, e.g. `.input .caret { visibility: hidden }` and
+`.input[data-focused="true"] .caret { visibility: visible }`.
+
+| Input | Effect |
+|---|---|
+| click, Shift+click | place the caret, extend the selection |
+| drag | select |
+| double-click, triple-click | select a word, select all |
+| ←/→, Home/End | move the caret; with Shift, extend the selection; Ctrl+←/→ moves by word |
+| Backspace, Delete | delete the selection or one character; with Ctrl, a word |
+| Ctrl+A | select all |
+| Ctrl+C, Ctrl+X, Ctrl+V | copy, cut, paste (system clipboard via SDL) |
+| Tab, Enter, Escape | next input, leave the input, leave the input |
+| typing | replaces the selection |
+
+Character positions are measured with librsvg using the input's own font and CSS: copies of the
+input's `<text>` element, one per caret position, are measured in a throwaway parse of the
+document (librsvg has no per-glyph geometry), and cached until the text changes.
 
 ### Styling states
 
@@ -183,11 +217,11 @@ with `--debug`).
 
 ## Limitations
 
-- Text inputs have no cursor movement or selection (no ←/→, Home/End, mouse selection).
+- Text inputs are single-line, with no undo and no IME composition (pre-edit) display.
 - Tab moves only between text inputs; dropdowns have no keyboard navigation.
 - Clicks are tested against bounding boxes, so the corners around round shapes also count.
 - Every change re-renders the whole SVG inside the damaged areas; very large SVGs will be slower.
-- No clipboard, IME composition or accessibility support.
+- No accessibility support.
 
 ## License
 

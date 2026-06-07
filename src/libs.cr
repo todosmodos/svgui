@@ -54,6 +54,11 @@ lib LibSDL
   fun wait_event = SDL_WaitEvent(event : UInt8*) : Int32
   fun poll_event = SDL_PollEvent(event : UInt8*) : Int32
   fun start_text_input = SDL_StartTextInput
+  fun get_mod_state = SDL_GetModState : Int32
+  fun set_clipboard_text = SDL_SetClipboardText(text : UInt8*) : Int32
+  fun get_clipboard_text = SDL_GetClipboardText : UInt8*
+  fun has_clipboard_text = SDL_HasClipboardText : Int32
+  fun free = SDL_free(mem : Void*)
   fun get_key_name = SDL_GetKeyName(key : Int32) : UInt8*
   fun create_system_cursor = SDL_CreateSystemCursor(id : Int32) : Void*
   fun set_cursor = SDL_SetCursor(cursor : Void*)

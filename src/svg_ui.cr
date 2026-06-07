@@ -107,6 +107,19 @@ class SvgUi
   KEY_KP_ENTER  = 0x40000058
   KEY_DOWN      = 0x40000051
   KEY_UP        = 0x40000052
+  KEY_RIGHT     = 0x4000004F
+  KEY_LEFT      = 0x40000050
+  KEY_HOME      = 0x4000004A
+  KEY_END       = 0x4000004D
+
+  # Caret and selection of a text input, in characters; scroll is the horizontal text offset in SVG units.
+  class EditState
+    property cursor = 0
+    property anchor = 0
+    property scroll = 0.0
+    property centers : Array(Float64)? = nil # caret x positions measured for centers_text
+    property centers_text : String? = nil
+  end
 
   @doc : XML::Node
   @nodes = {} of String => XML::Node
@@ -134,6 +147,9 @@ class SvgUi
   @open : String? = nil
   @running = false
   @auto_id = 0
+  @edits = {} of String => EditState
+  @drag : String? = nil # input being selected with the mouse
+  @clipboard = ""       # used when there is no window (headless)
   @background = {1.0, 1.0, 1.0}
   @view_box : {Float64, Float64, Float64, Float64}? = nil
   @frames = 0
@@ -210,6 +226,9 @@ class SvgUi
     if n && has_class?(n, "input")
       text!(input_value(n), value)
       mark_empty(n)
+      e = edit(id)
+      e.cursor = e.anchor = value.size
+      update_input(id)
     elsif n && has_class?(n, "dropdown")
       select_option(n, value)
     else
@@ -375,6 +394,10 @@ class SvgUi
     @mouse = {x, y}
     t = hit(x, y)
     emit MouseEvent.new(:move, x, y, t.try(&.id))
+    if id = @drag # extend the selection while the button is held
+      edit(id).cursor = index_at(id, x, y)
+      update_input(id)
+    end
     return if t == @hover
     log "hover #{@hover.try(&.id) || "-"} -> #{t ? "#{t.id} (#{t.kind})" : "-"} at (#{x},#{y})"
     @hover.try { |h| attr!(node(h.id), "data-hover", nil) }
@@ -382,9 +405,10 @@ class SvgUi
     t.try { |h| attr!(node(h.id), "data-hover", "true") if h.kind.clickable? }
   end
 
-  def mouse_down(x : Int32, y : Int32, button : Int32 = LibSDL::BUTTON_LEFT)
+  # clicks: 1 single, 2 double (selects a word in an input), 3 triple (selects all); mods: KMOD_* (Shift extends).
+  def mouse_down(x : Int32, y : Int32, button : Int32 = LibSDL::BUTTON_LEFT, clicks : Int32 = 1, mods : Int32 = 0)
     t = hit(x, y)
-    log "mouse down button #{button} at (#{x},#{y}) svg #{to_svg(x, y).map(&.round(1))} on #{t.try(&.id) || "-"}"
+    log "mouse down button #{button}#{clicks > 1 ? " x#{clicks}" : ""} at (#{x},#{y}) svg #{to_svg(x, y).map(&.round(1))} on #{t.try(&.id) || "-"}"
     emit MouseEvent.new(:down, x, y, t.try(&.id), button)
     return unless button == LibSDL::BUTTON_LEFT
     if (open = @open) && t.try(&.widget) != open
@@ -394,6 +418,23 @@ class SvgUi
     blur unless t.try(&.kind.input?)
     @pressed = t if t && t.kind.clickable?
     @pressed.try { |p| attr!(node(p.id), "data-pressed", "true") }
+    if t && t.kind.input?
+      focus(t.id)
+      e = edit(t.id)
+      i = index_at(t.id, x, y)
+      case clicks
+      when 1
+        e.cursor = i
+        e.anchor = i if mods & LibSDL::KMOD_SHIFT == 0
+        @drag = t.id
+      when 2
+        e.anchor, e.cursor = word_at(input_text(t.id), i)
+      else
+        e.anchor = 0
+        e.cursor = input_text(t.id).size
+      end
+      update_input(t.id)
+    end
   end
 
   def mouse_up(x : Int32, y : Int32, button : Int32 = LibSDL::BUTTON_LEFT)
@@ -401,6 +442,7 @@ class SvgUi
     log "mouse up button #{button} at (#{x},#{y}) on #{t.try(&.id) || "-"}"
     emit MouseEvent.new(:up, x, y, t.try(&.id), button)
     return unless button == LibSDL::BUTTON_LEFT
+    @drag = nil
     pressed = @pressed || return
     @pressed = nil
     attr!(node(pressed.id), "data-pressed", nil)
@@ -423,11 +465,7 @@ class SvgUi
     log "#{event}#{event.handled ? " (handled by app)" : ""}"
     return if event.handled
     id = @focus || return
-    n = node(id)
-    v = input_value(n)
-    text!(v, v.content + text)
-    mark_empty(n)
-    fire_change(id, v.content)
+    replace_selection(id, text)
   end
 
   def key_up(sym : Int32, mods : Int32 = 0)
@@ -438,6 +476,7 @@ class SvgUi
     event = emit(KeyEvent.new(:down, key_name(sym), sym, mods))
     log "#{event} (sym 0x#{sym.to_s(16)}, mods 0x#{mods.to_s(16)})#{event.handled ? " (handled by app)" : ""}"
     return if event.handled
+    return if (id = @focus) && edit_key(id, sym, mods)
     case sym
     when KEY_ESCAPE
       close_dropdown
@@ -448,15 +487,65 @@ class SvgUi
       if (id = @focus) && (i = @inputs.index(id))
         focus(@inputs[(i + 1) % @inputs.size])
       end
-    when KEY_BACKSPACE
-      id = @focus || return
-      n = node(id)
-      v = input_value(n)
-      return if v.content.empty?
-      text!(v, v.content[0...-1])
-      mark_empty(n)
-      fire_change(id, v.content)
     end
+  end
+
+  # Editing keys of the focused input; returns false for keys it does not handle.
+  private def edit_key(id : String, sym : Int32, mods : Int32) : Bool
+    ctrl = mods & LibSDL::KMOD_CTRL != 0
+    shift = mods & LibSDL::KMOD_SHIFT != 0
+    text = input_text(id)
+    e = edit(id)
+    from, to = selection(e)
+    case sym
+    when KEY_LEFT
+      target = if from != to && !shift
+                 from
+               else
+                 ctrl ? word_start(text, e.cursor - 1) : e.cursor - 1
+               end
+      move_cursor(id, target, shift)
+    when KEY_RIGHT
+      target = if from != to && !shift
+                 to
+               else
+                 ctrl ? word_end(text, e.cursor + 1) : e.cursor + 1
+               end
+      move_cursor(id, target, shift)
+    when KEY_HOME
+      move_cursor(id, 0, shift)
+    when KEY_END
+      move_cursor(id, text.size, shift)
+    when KEY_BACKSPACE
+      if from == to
+        return true if from == 0
+        e.anchor = ctrl ? word_start(text, from - 1) : from - 1
+        e.cursor = from
+      end
+      replace_selection(id, "")
+    when KEY_DELETE
+      if from == to
+        return true if to == text.size
+        e.anchor = from
+        e.cursor = ctrl ? word_end(text, to + 1) : to + 1
+      end
+      replace_selection(id, "")
+    when 'a'.ord
+      return false unless ctrl
+      e.anchor = 0
+      e.cursor = text.size
+      update_input(id)
+    when 'c'.ord, 'x'.ord
+      return false unless ctrl
+      self.clipboard = text[from...to] if from != to
+      replace_selection(id, "") if sym == 'x'.ord && from != to
+    when 'v'.ord
+      return false unless ctrl
+      replace_selection(id, clipboard.gsub(/[\r\n\t]+/, " "))
+    else
+      return false
+    end
+    true
   end
 
   # --- Headless helpers (tests, screenshots) ----------------------------------------------------
@@ -646,17 +735,206 @@ class SvgUi
     String.new(LibSDL.get_key_name(sym))
   end
 
-  # Gives keyboard focus to a text input.
+  # Gives keyboard focus to a text input, with the caret at the end of its text.
   def focus(id : String)
+    return if @focus == id
     blur
     @focus = id
     attr!(node(id), "data-focused", "true")
+    e = edit(id)
+    e.cursor = e.anchor = input_text(id).size
+    update_input(id)
   end
 
   private def blur
     id = @focus || return
     attr!(node(id), "data-focused", nil)
     @focus = nil
+    @drag = nil
+    e = edit(id)
+    e.anchor = e.cursor # drop the selection
+    update_input(id)
+  end
+
+  # --- Text editing -----------------------------------------------------------------------------
+
+  private def edit(id : String) : EditState
+    @edits[id] ||= EditState.new
+  end
+
+  private def input_text(id : String) : String
+    input_value(node(id)).content
+  end
+
+  private def selection(e : EditState) : {Int32, Int32}
+    {Math.min(e.cursor, e.anchor), Math.max(e.cursor, e.anchor)}
+  end
+
+  private def move_cursor(id : String, to : Int32, extend_selection : Bool)
+    e = edit(id)
+    e.cursor = to.clamp(0, input_text(id).size)
+    e.anchor = e.cursor unless extend_selection
+    update_input(id)
+  end
+
+  # Replaces the selection (or inserts at the caret) and fires on_change.
+  private def replace_selection(id : String, insert : String)
+    text = input_text(id)
+    e = edit(id)
+    from, to = selection(e)
+    return if from == to && insert.empty?
+    updated = text[0, from] + insert + text[to..]
+    n = node(id)
+    text!(input_value(n), updated)
+    mark_empty(n)
+    e.cursor = e.anchor = from + insert.size
+    update_input(id)
+    fire_change(id, updated)
+  end
+
+  # Word boundaries around character index i (words are runs of non-space characters).
+  private def word_start(text : String, i : Int32) : Int32
+    i = i.clamp(0, text.size)
+    while i > 0 && text[i - 1].whitespace?
+      i -= 1
+    end
+    while i > 0 && !text[i - 1].whitespace?
+      i -= 1
+    end
+    i
+  end
+
+  # The word touching caret index i (the character after it, else the one before), as {start, end}.
+  private def word_at(text : String, i : Int32) : {Int32, Int32}
+    pos = if i < text.size && !text[i].whitespace?
+            i
+          elsif i > 0 && !text[i - 1].whitespace?
+            i - 1
+          end
+    return {i, i} unless pos
+    from, to = pos, pos + 1
+    while from > 0 && !text[from - 1].whitespace?
+      from -= 1
+    end
+    while to < text.size && !text[to].whitespace?
+      to += 1
+    end
+    {from, to}
+  end
+
+  private def word_end(text : String, i : Int32) : Int32
+    i = i.clamp(0, text.size)
+    while i < text.size && text[i].whitespace?
+      i += 1
+    end
+    while i < text.size && !text[i].whitespace?
+      i += 1
+    end
+    i
+  end
+
+  # Character index nearest to a window point inside an input.
+  private def index_at(id : String, x : Int32, y : Int32) : Int32
+    ux, _ = to_svg(x, y)
+    ux += edit(id).scroll
+    centers = caret_centers(id)
+    (0...centers.size).min_by { |i| (centers[i] - ux).abs }
+  end
+
+  # Positions the caret and selection rectangles and scrolls long text so the caret stays visible.
+  private def update_input(id : String)
+    n = node(id)
+    e = edit(id)
+    size = input_text(id).size
+    e.cursor = e.cursor.clamp(0, size)
+    e.anchor = e.anchor.clamp(0, size)
+    centers = caret_centers(id)
+    caret_x = centers[e.cursor]
+    if box = find(n, "box")
+      left = box["x"].to_f + 6
+      right = box["x"].to_f + box["width"].to_f - 6
+      e.scroll = caret_x - right if caret_x - e.scroll > right
+      e.scroll = caret_x - left if caret_x - e.scroll < left
+      e.scroll = e.scroll.clamp(0.0, Math.max(0.0, centers.last - right))
+    else
+      left, right = -Float64::INFINITY, Float64::INFINITY
+    end
+    attr!(input_value(n), "dx", e.scroll > 0 ? (-e.scroll).round(2).to_s : nil)
+    if (caret = find(n, "caret")) && caret.name == "rect"
+      width = caret["width"]?.try(&.to_f?) || 1.5
+      attr!(caret, "x", (caret_x - e.scroll - width / 2).round(2).to_s)
+    end
+    if sel = find(n, "selection")
+      from, to = selection(e)
+      if from == to || @focus != id
+        attr!(sel, "width", "0")
+      else
+        x0 = Math.max(centers[from] - e.scroll, left - 6)
+        x1 = Math.min(centers[to] - e.scroll, right + 6)
+        attr!(sel, "x", x0.round(2).to_s)
+        attr!(sel, "width", Math.max(0.0, x1 - x0).round(2).to_s)
+      end
+    end
+  end
+
+  # X position (SVG units, unscrolled) of the caret before each character and after the last one.
+  # librsvg gives no per-glyph geometry, so this measures copies of the input's <text> element,
+  # one per caret position holding the text before it plus "|", in a throwaway parse of the
+  # document: the bar's centre is the caret position. Copies are raw libxml nodes (never wrapped
+  # by Crystal's XML module), freed right after serializing.
+  private def caret_centers(id : String) : Array(Float64)
+    e = edit(id)
+    text = input_text(id)
+    if (centers = e.centers) && e.centers_text == text
+      return centers
+    end
+    text_el = input_value(node(id)).parent || return [0.0]
+    chars = text.chars
+    copies = [] of LibXML::Node*
+    prev = text_el.to_unsafe
+    (0..chars.size).each do |i|
+      copy = LibXML.xmlCopyNode(text_el.to_unsafe, 1)
+      LibXML.xmlUnsetProp(copy, "clip-path")
+      LibXML.xmlSetProp(copy, "id", "__caret#{i}")
+      prefix = chars[0, i].join.gsub('&', "&amp;").gsub('<', "&lt;").gsub('>', "&gt;")
+      LibXML.xmlNodeSetContent(copy, "#{prefix}|")
+      LibXML.xmlAddNextSibling(prev, copy)
+      copies << copy
+      prev = copy
+    end
+    svg = @doc.to_xml
+    copies.each do |copy|
+      LibXML.xmlUnlinkNode(copy)
+      LibXML.xmlFreeNode(copy)
+    end
+
+    error = Pointer(LibGObject::GError).null
+    handle = LibRsvg.handle_new_from_data(svg.to_unsafe, svg.bytesize, pointerof(error))
+    raise_gerror("measure text", error) if handle.null?
+    bar = geometry(handle, "__caret0")
+    bar_width = bar.try(&.width) || 1.0
+    fallback = (text_el["x"]?.try(&.to_f?) || 0.0) + bar_width / 2
+    centers = (0..chars.size).map do |i|
+      geometry(handle, "__caret#{i}").try { |r| r.x + r.width - bar_width / 2 } || fallback
+    end
+    LibGObject.object_unref(handle)
+    e.centers = centers
+    e.centers_text = text
+    centers
+  end
+
+  private def clipboard : String
+    return @clipboard if @window.null? || LibSDL.has_clipboard_text == 0
+    ptr = LibSDL.get_clipboard_text
+    return "" if ptr.null?
+    text = String.new(ptr)
+    LibSDL.free(ptr.as(Void*))
+    text
+  end
+
+  private def clipboard=(text : String)
+    @clipboard = text
+    LibSDL.set_clipboard_text(text) unless @window.null?
   end
 
   private def input_value(n) : XML::Node
@@ -833,7 +1111,7 @@ class SvgUi
     when LibSDL::MOUSEMOTION
       mouse_move(i32(e, 20), i32(e, 24))
     when LibSDL::MOUSEBUTTONDOWN
-      mouse_down(i32(e, 20), i32(e, 24), e[16].to_i)
+      mouse_down(i32(e, 20), i32(e, 24), e[16].to_i, e[18].to_i, LibSDL.get_mod_state)
     when LibSDL::MOUSEBUTTONUP
       mouse_up(i32(e, 20), i32(e, 24), e[16].to_i)
     when LibSDL::MOUSEWHEEL

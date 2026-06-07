@@ -17,6 +17,7 @@
     .input[data-hover="true"] .box { stroke: #7f849c; }
     .input[data-focused="true"] .box { stroke: #89b4fa; stroke-width: 2; }
     .input .caret { visibility: hidden; fill: #89b4fa; }
+    .input .selection { fill: #89b4fa; fill-opacity: 0.35; }
     .input[data-focused="true"] .caret { visibility: visible; }
     .input .placeholder { fill: #6c7086; font-style: italic; }
     .input[data-empty="false"] .placeholder, .input[data-focused="true"] .placeholder { display: none; }
@@ -61,8 +62,10 @@
   <clipPath id="name-clip"><rect x="112" y="72" width="196" height="34"/></clipPath>
   <g id="name" class="input">
     <rect class="box" x="110" y="72" width="200" height="34" rx="6"/>
+    <rect class="selection" x="120" y="78" width="0" height="22" rx="2"/>
     <text class="placeholder" x="120" y="95">Type a name…</text>
-    <text x="120" y="95" xml:space="preserve" clip-path="url(#name-clip)"><tspan class="value"></tspan><tspan class="caret">|</tspan></text>
+    <text x="120" y="95" xml:space="preserve" clip-path="url(#name-clip)"><tspan class="value"></tspan></text>
+    <rect class="caret" x="120" y="79" width="1.5" height="20"/>
   </g>
 
   <!-- Radio group "role" -->
