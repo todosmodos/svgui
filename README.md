@@ -15,6 +15,8 @@ ui.run("My app")
 
 Status: working prototype. The demo (`src/demo.cr` + `src/ui.svg`) shows every widget.
 
+![svgui demo: a form with text input, dropdown, radio buttons, checkboxes, buttons and a table, all drawn from one SVG](docs/screenshot.png)
+
 ## Features
 
 - **Widgets in markup**: button, checkbox, radio group, text input, dropdown, table (sorting,
