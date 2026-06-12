@@ -1,60 +1,61 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="610" viewBox="0 0 640 610" data-background="#1e1e2e">
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="610" viewBox="0 0 640 610" data-background="#26272b">
   <style>
-    text { font-family: sans-serif; font-size: 15px; fill: #cdd6f4; }
-    .title { font-size: 24px; font-weight: bold; }
-    .status { font-size: 13px; fill: #a6adc8; }
-    .events { font-size: 12px; fill: #7f849c; font-family: monospace; }
+    text { font-family: sans-serif; font-size: 15px; fill: #d6d9e0; }
+    .title { font-size: 24px; font-weight: bold; fill: #ffffff; }
+    .status { font-size: 13px; fill: #a9aebb; }
+    .events { font-size: 12px; fill: #8a8f9c; font-family: monospace; }
 
-    .button rect { fill: #89b4fa; }
-    .button.danger rect { fill: #f38ba8; }
-    .button.secondary rect { fill: #585b70; }
-    .button text { fill: #1e1e2e; font-weight: bold; text-anchor: middle; }
-    .button.secondary text { fill: #cdd6f4; }
+    .button rect { fill: #00a3e0; }
+    .button.danger rect { fill: #c73737; }
+    .button.secondary rect { fill: #2a2c35; }
+    .button text { fill: #06121a; font-weight: bold; text-anchor: middle; }
+    .button.secondary text { fill: #e6e8ee; }
+    .button.danger text { fill: #ffffff; }
     .button[data-hover="true"] { opacity: 0.85; }
     .button[data-pressed="true"] { opacity: 0.6; }
 
-    .input .box { fill: #313244; stroke: #45475a; stroke-width: 1; }
-    .input[data-hover="true"] .box { stroke: #7f849c; }
-    .input[data-focused="true"] .box { stroke: #89b4fa; stroke-width: 2; }
-    .input .caret { visibility: hidden; fill: #89b4fa; }
-    .input .selection { fill: #89b4fa; fill-opacity: 0.35; }
+    .input .box { fill: #22242b; stroke: #3a3d48; stroke-width: 1; }
+    .input[data-hover="true"] .box { stroke: #8a8f9c; }
+    .input[data-focused="true"] .box { stroke: #00a3e0; stroke-width: 2; }
+    .input .caret { visibility: hidden; fill: #00a3e0; }
+    .input .selection { fill: #00a3e0; fill-opacity: 0.35; }
     .input[data-focused="true"] .caret { visibility: visible; }
-    .input .placeholder { fill: #6c7086; font-style: italic; }
+    .input .placeholder { fill: #6d7280; font-style: italic; }
     .input[data-empty="false"] .placeholder, .input[data-focused="true"] .placeholder { display: none; }
 
-    .checkbox .box, .radio .ring { fill: #313244; stroke: #6c7086; stroke-width: 1.5; }
-    .checkbox[data-hover="true"] .box, .radio[data-hover="true"] .ring { stroke: #89b4fa; }
-    .checkbox .mark { display: none; fill: none; stroke: #1e1e2e; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-    .checkbox[data-checked="true"] .box { fill: #89b4fa; stroke: #89b4fa; }
+    .checkbox .box, .radio .ring { fill: #22242b; stroke: #6d7280; stroke-width: 1.5; }
+    .checkbox[data-hover="true"] .box, .radio[data-hover="true"] .ring { stroke: #00a3e0; }
+    .checkbox .mark { display: none; fill: none; stroke: #06121a; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .checkbox[data-checked="true"] .box { fill: #00a3e0; stroke: #00a3e0; }
     .checkbox[data-checked="true"] .mark { display: inline; }
-    .radio .dot { display: none; fill: #89b4fa; }
-    .radio[data-checked="true"] .ring { stroke: #89b4fa; }
+    .radio .dot { display: none; fill: #00a3e0; }
+    .radio[data-checked="true"] .ring { stroke: #00a3e0; }
     .radio[data-checked="true"] .dot { display: inline; }
 
-    .dropdown .field rect { fill: #313244; stroke: #45475a; }
-    .dropdown .field[data-hover="true"] rect, .dropdown[data-open="true"] .field rect { stroke: #89b4fa; }
-    .dropdown .arrow { fill: none; stroke: #cdd6f4; stroke-width: 2; stroke-linecap: round; }
+    .dropdown .field rect { fill: #22242b; stroke: #3a3d48; }
+    .dropdown .field[data-hover="true"] rect, .dropdown[data-open="true"] .field rect { stroke: #00a3e0; }
+    .dropdown .arrow { fill: none; stroke: #d6d9e0; stroke-width: 2; stroke-linecap: round; }
     .dropdown .menu { display: none; }
     .dropdown[data-open="true"] .menu { display: inline; }
-    .menu-bg { fill: #181825; stroke: #45475a; }
-    .option rect { fill: #181825; }
-    .option[data-hover="true"] rect { fill: #313244; }
-    .option[data-selected="true"] text { fill: #89b4fa; font-weight: bold; }
+    .menu-bg { fill: #2a2b2e; stroke: #3a3d48; }
+    .option rect { fill: #2a2b2e; }
+    .option[data-hover="true"] rect { fill: #22242b; }
+    .option[data-selected="true"] text { fill: #00a3e0; font-weight: bold; }
 
-    .table .frame { fill: #181825; stroke: #45475a; }
-    .table .head { fill: #313244; }
-    .table .th { font-weight: bold; fill: #89b4fa; }
-    .table .th[data-hover="true"] { fill: #b4befe; text-decoration: underline; }
-    .row .bg { fill: #1e1e2e; }
-    .row[data-odd="true"] .bg { fill: #181825; }
-    .row[data-hover="true"] .bg { fill: #313244; }
-    .row[data-selected="true"] .bg { fill: #45475a; }
+    .table .frame { fill: #2a2b2e; stroke: #3a3d48; }
+    .table .head { fill: #35363d; }
+    .table .th { font-weight: bold; fill: #8fd8ff; }
+    .table .th[data-hover="true"] { fill: #8fd8ff; text-decoration: underline; }
+    .row .bg { fill: #2d2e33; }
+    .row[data-odd="true"] .bg { fill: #2b2c2f; }
+    .row[data-hover="true"] .bg { fill: #383c47; }
+    .row[data-selected="true"] .bg { fill: #0b4f6c; }
     .row[data-empty="true"] { display: none; }
-    .track { fill: #181825; }
-    .thumb { fill: #585b70; }
+    .track { fill: #2a2b2e; }
+    .thumb { fill: #6d7280; }
   </style>
 
-  <rect width="640" height="610" fill="#1e1e2e"/>
+  <rect width="640" height="610" fill="#26272b"/>
   <text class="title" x="30" y="44">People</text>
 
   <!-- Text input -->
