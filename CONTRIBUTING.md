@@ -1,7 +1,7 @@
 # Contributions
 
 Contributions require an explicit copyright assignment to the project owner,
-identified as `@tioteah`, under
+identified as `@tioteath`, under
 [CONTRIBUTOR_ASSIGNMENT.md](CONTRIBUTOR_ASSIGNMENT.md). The assignment permits
 proprietary or other relicensing without further contributor approval.
 

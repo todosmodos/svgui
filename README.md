@@ -227,4 +227,7 @@ with `--debug`).
 
 ## License
 
-MIT (see `shard.yml`).
+MIT (see [LICENSE](LICENSE)).
+
+Contributions require a copyright assignment before they are merged; see
+[CONTRIBUTING.md](CONTRIBUTING.md).

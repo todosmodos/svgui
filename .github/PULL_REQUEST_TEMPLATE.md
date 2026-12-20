@@ -1,7 +1,7 @@
 ## Contribution ownership requirement
 
 > **Copyright assignment is required before this contribution can be merged.**
-> The terms permit the project owner, identified as `@tioteah`, to
+> The terms permit the project owner, identified as `@tioteath`, to
 > relicense accepted contributions, including under proprietary terms, without
 > further contributor approval. Read CONTRIBUTING.md and
 > CONTRIBUTOR_ASSIGNMENT.md in the target repository before proceeding.

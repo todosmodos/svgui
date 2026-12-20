@@ -1,21 +1,32 @@
 # Contributor Copyright Assignment
 
-Version: 1.0, 2026-12-20
+Version: 1.1, 2026-12-20
 
 ## Parties and covered projects
 
-The Assignee is the individual controlling the GitHub account `@tioteah`, whose
+The Assignee is the individual controlling the GitHub account `@tioteath`, whose
 full legal identity must be recorded in the executed agreement. A later transfer
 or renaming of that account does not change the Assignee.
 
 The Contributor is the individual or legal entity identified in the execution
 record below. An entity must act through an authorized representative.
 
-Covered Projects are repositories maintained or controlled by the Assignee whose
-repository names begin with `svgui`, `g502cfg`, or `tsplinecad`, including those
-projects after a subsequent rename or transfer. This includes the repositories
-with those exact names. It does not cover unrelated projects or independent
-forks merely because they use a Covered Project.
+Covered Projects are repositories maintained or controlled by the Assignee,
+including repositories held by an organization the Assignee administers, whose
+repository names begin with `svgui`, `g502cfg`, or `tsplinecad`, together with
+the `tsplinecad` submodule projects `step2tscad`, `tsm23mf`, and `tsm2stl`,
+including these projects after a subsequent rename or transfer. This includes
+these repositories in the `todosmodos` GitHub organization:
+
+- `github.com/todosmodos/svgui`
+- `github.com/todosmodos/g502cfg`
+- `github.com/todosmodos/tsplinecad`
+- `github.com/todosmodos/step2tscad`
+- `github.com/todosmodos/tsm23mf`
+- `github.com/todosmodos/tsm2stl`
+
+It does not cover unrelated projects or independent forks merely because they
+use a Covered Project.
 
 A Contribution is original code, documentation, artwork, tests, or other
 copyrightable material intentionally submitted by the Contributor for inclusion
